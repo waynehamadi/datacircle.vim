@@ -66,8 +66,8 @@ Each table opens in a window of its own. Keys in that window:
 ==============================================================================
 4. SETTINGS                                               *datacircle-settings*
 
-The plugin works with no setting. To change a default, set one of these in
-your vimrc:
+The plugin works with no setting. To change a default, add one of these
+lines to your vimrc:
 
                                                              *g:datacircle_open*
 g:datacircle_open       Where a table opens: "split" (the default), "vsplit",

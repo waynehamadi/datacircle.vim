@@ -33,7 +33,7 @@ git clone https://github.com/waynehamadi/datacircle.vim ~/.vim/pack/datacircle/s
 vim -u NONE -c 'helptags ~/.vim/pack/datacircle/start/datacircle.vim/doc' -c q
 ```
 
-Any other plugin manager installs it the same way. You need Vim 9.0 or later and `curl`. For Neovim, use [datacircle.nvim](https://github.com/waynehamadi/datacircle.nvim).
+Other plugin managers install from the same repo: waynehamadi/datacircle.vim. You need Vim 9.0 or later and `curl`. For Neovim, use [datacircle.nvim](https://github.com/waynehamadi/datacircle.nvim).
 
 ## Use
 
@@ -60,7 +60,7 @@ Each table opens in a new window. Keys in that window:
 
 ## Settings
 
-The plugin works with no setting. To change a default, set one of these in your vimrc:
+The plugin works with no setting. To change a default, add one of these lines to your vimrc:
 
 ```vim
 let g:datacircle_open = 'split'      " where a table opens: 'split', 'vsplit', 'tab' or 'current'
@@ -71,7 +71,7 @@ let g:datacircle_browser = ['firefox']  " what o opens a page with (by default t
 
 ## Functions
 
-Each function calls the API in the background. The callback gets the API's answer and an error. On a success the error is an empty dict. On a failure the answer is `v:null` and the error has the API's own words in `message`:
+Each function calls the API in the background. The callback gets the API's answer and an error. On a success the error is an empty dict. On a failure the answer is `v:null`. The error holds the API's own words in `message`:
 
 ```vim
 vim9script
@@ -88,7 +88,7 @@ datacircle.Best('email-finder', {limit: 3}, (answer, err) => {
 })
 ```
 
-The other functions are `Apis(Done)`, `Plans({api, query, sort, limit, offset}, Done)`, `Provider(provider, Done)` and `Show(kind, args)`. From a legacy vimrc, call them as `datacircle#Best()` and so on. See `:help datacircle-functions`.
+The other functions are `Apis(Done)`, `Plans({api, query, sort, limit, offset}, Done)`, `Provider(provider, Done)` and `Show(kind, args)`. From a legacy vimrc, add the `datacircle#` prefix to each function name, as in `datacircle#Best()`. See `:help datacircle-functions`.
 
 ## Datacircle API calls
 
