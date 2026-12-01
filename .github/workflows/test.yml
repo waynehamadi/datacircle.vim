@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: rhysd/action-setup-vim@v1
         id: vim
+        env:
+          # Vim 9.0's xxd.c is older than the C23 that today's GCC builds by default.
+          CFLAGS: -std=gnu17
         with:
           version: ${{ matrix.vim }}
       - run: tests/standin.sh "${{ steps.vim.outputs.executable }}"
