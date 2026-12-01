@@ -1,0 +1,154 @@
+*datacircle.txt*  Find the best GTM APIs from Vim
+
+Author:  Datacircle <https://datacircle.dev>
+License: MIT
+Source:  https://github.com/waynehamadi/datacircle.vim
+
+==============================================================================
+CONTENTS                                                  *datacircle-contents*
+
+  1. Intro ..................................... |datacircle-intro|
+  2. Commands .................................. |datacircle-commands|
+  3. Keys ...................................... |datacircle-keys|
+  4. Settings .................................. |datacircle-settings|
+  5. Functions ................................. |datacircle-functions|
+  6. API calls ................................. |datacircle-api|
+
+==============================================================================
+1. INTRO                                                     *datacircle-intro*
+
+This plugin lists every GTM API and the best providers for each one. The
+plugin also searches every plan. The data comes from Datacircle's open API,
+https://api.datacircle.dev/v1. No key, no sign-up. More at
+https://datacircle.dev
+
+You need Vim 9.0 or later and curl. Each call runs curl in the background,
+so Vim never waits on it.
+
+==============================================================================
+2. COMMANDS                                               *datacircle-commands*
+
+                                                                 *:Datacircle*
+:Datacircle apis [words]
+        Every GTM API, with its best plan. With words: the APIs whose name or
+        slug holds them all. `:Datacircle` alone does the same.
+
+:Datacircle best {api} [limit]
+        Who is best for an API, best first. {api} is the API's slug, as
+        email-finder, or its name, as Employee email. [limit] is how many
+        plans to show, 1 to 50 (|g:datacircle_limit| when left out).
+
+:Datacircle plans [words] [api={api}] [sort={sort}] [limit={n}] [offset={n}]
+        Searches the plans. [words] must all be in the provider's or plan's
+        name. {sort} is score (best first, the default), provider (A to Z)
+        or price (lowest price per 1,000 first).
+
+:Datacircle provider {provider}
+        One provider's rank and plans on each API. {provider} is its name,
+        as Bright Data, or its slug, as bright-data.
+
+<Tab> completes the commands, the APIs of `best` and the options of
+`plans`.
+
+==============================================================================
+3. KEYS                                                       *datacircle-keys*
+
+Each table opens in a window of its own. Keys in that window:
+
+  <CR>      On an API, shows who is best for the API. On a plan, shows the
+            plan's provider on every API.
+  o         Opens the row's page on datacircle.dev in your browser, or the
+            table's page off a row.
+  ]]  [[    Show the next page of plans or the page before (`plans` only).
+  R         Loads the table again from the API.
+  q         Closes the table.
+
+==============================================================================
+4. SETTINGS                                               *datacircle-settings*
+
+The plugin works with no setting. To change a default, set one of these in
+your vimrc:
+
+                                                             *g:datacircle_open*
+g:datacircle_open       Where a table opens: "split" (the default), "vsplit",
+                        "tab" or "current". >
+                                let g:datacircle_open = 'vsplit'
+<
+                                                            *g:datacircle_limit*
+g:datacircle_limit      Plans a table shows when you give no limit, 1 to 50.
+                        Default: 10.
+
+                                                          *g:datacircle_timeout*
+g:datacircle_timeout    Seconds a call may take. Default: 30.
+
+                                                          *g:datacircle_browser*
+g:datacircle_browser    The command |datacircle-keys| o opens a page with, as
+                        a list: the page's address is added at its end. By
+                        default: open on macOS, rundll32 on Windows, wslview
+                        or xdg-open elsewhere. >
+                                let g:datacircle_browser = ['firefox']
+<
+==============================================================================
+5. FUNCTIONS                                             *datacircle-functions*
+
+Each function calls the API in the background and gives its answer to
+{Done}, a function of two arguments: the API's answer, decoded from its JSON,
+and an error. On a success the error is an empty dict. On a failure the
+answer is |v:null| and the error has "message", the API's own words, and
+"status" when the API answered with a 4xx.
+
+datacircle#Apis({Done})                                    *datacircle#Apis()*
+        Every API on Datacircle: GET /apis.
+
+datacircle#Best({api}, {opts}, {Done})                     *datacircle#Best()*
+        Who is best for an API: GET /apis/{slug}/best. {opts} may have
+        "limit".
+
+datacircle#Plans({opts}, {Done})                          *datacircle#Plans()*
+        Searches the plans: GET /plans. {opts} may have "api", "query",
+        "sort", "limit" and "offset".
+
+datacircle#Provider({provider}, {Done})                *datacircle#Provider()*
+        One provider on every API: GET /providers/{slug}.
+
+datacircle#Show({kind}, {args})                            *datacircle#Show()*
+        Shows a table as |:Datacircle| does. {kind} is "apis", "best",
+        "plans" or "provider". {args} has "words" (apis), "api" and "limit"
+        (best), the options of `plans`, or "provider".
+
+From a vimrc: >
+        function! s:Best(answer, err) abort
+          if !empty(a:err)
+            echoerr a:err.message
+            return
+          endif
+          for plan in a:answer.plans
+            echo plan.rank plan.provider plan.plan plan.score plan.perThousand
+          endfor
+        endfunction
+        call datacircle#Best('email-finder', {'limit': 3}, function('s:Best'))
+<
+From a Vim9 script: >
+        vim9script
+        import autoload 'datacircle.vim'
+        datacircle.Best('email-finder', {limit: 3}, (answer, err) => {
+          echo empty(err) ? answer.plans[0].provider : err.message
+        })
+<
+==============================================================================
+6. API CALLS                                                   *datacircle-api*
+
+Each command makes one call to https://api.datacircle.dev/v1 (its spec:
+https://api.datacircle.dev/v1/openapi.json):
+
+  apis               GET /apis
+  best {api}         GET /apis/{slug}/best
+  plans              GET /plans
+  provider {name}    GET /providers/{slug}
+
+The API takes 60 calls a minute from one address. When it answers 429, the
+plugin waits as the API says and calls once more. The API data is under
+CC BY 4.0. Credit Datacircle (https://datacircle.dev) next to the data on
+your page.
+
+ vim:tw=78:ts=8:ft=help:norl:

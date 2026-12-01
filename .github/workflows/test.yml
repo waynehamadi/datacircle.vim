@@ -1,0 +1,18 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  standin:
+    strategy:
+      fail-fast: false
+      matrix:
+        vim: [v9.0.0000, stable, nightly]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        id: vim
+        with:
+          version: ${{ matrix.vim }}
+      - run: tests/standin.sh "${{ steps.vim.outputs.executable }}"

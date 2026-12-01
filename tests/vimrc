@@ -1,0 +1,3 @@
+" The test Vim: this plugin on its runtimepath, as a plugin manager puts it, nothing of the user's.
+set nocompatible noswapfile
+let &runtimepath = fnamemodify(expand('<sfile>'), ':p:h:h') .. ',' .. $VIMRUNTIME
